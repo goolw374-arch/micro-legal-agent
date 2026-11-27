@@ -374,6 +374,31 @@ anjuqian/
 
 ---
 
+## 12. 旧仓库自动配置 Skill
+
+给“历史遗留项目、只有代码没有安装步骤”的场景：
+
+- Skill：[skills/repo-onboarding/SKILL.md](skills/repo-onboarding/SKILL.md)
+- 扫描器：[scripts/repo_onboard.py](scripts/repo_onboard.py)
+
+```bash
+python scripts/repo_onboard.py --repo path/to/old-repo --out SETUP_PLAN.md
+```
+
+它只做**只读扫描**，不会执行安装脚本，输出：
+
+- 语言 / 包管理器 / 测试命令；
+- `.env.example` 的键名（不读值）；
+- Docker / CI 命令；
+- 疑似硬编码密钥路径；
+- 需要人工确认的问题。
+
+然后由 AI 助手按 `SETUP_PLAN.md` 在隔离环境里执行，最后交 PR。
+
+示例：[docs/setup-plan-example.md](docs/setup-plan-example.md)。
+
+---
+
 ## License
 
 [MIT](LICENSE)

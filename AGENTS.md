@@ -85,3 +85,4 @@ Windows 把 `bin/` 换成 `Scripts\`。
 3. `docs/reproduce.md`
 4. `docs/prompt-tuning.md`
 5. `docs/self-training.md`
+6. `skills/repo-onboarding/SKILL.md`（旧仓库配置）
