@@ -379,6 +379,7 @@ anjuqian/
 给“历史遗留项目、只有代码没有安装步骤”的场景：
 
 - Skill：[skills/repo-onboarding/SKILL.md](skills/repo-onboarding/SKILL.md)
+- 独立仓库：https://github.com/goolw374-arch/repo-onboarding-skill
 - 扫描器：[scripts/repo_onboard.py](scripts/repo_onboard.py)
 
 ```bash
