@@ -165,6 +165,14 @@ export default function UploadPage({
             </label>
           )}
 
+          <div className="camera-secondary">
+            <label className="btn btn-ghost">
+              从相册 / 文件选择
+              <input type="file" accept={ACCEPT} onChange={handleFile} />
+            </label>
+            <span className="micro">支持 jpg / png / pdf / txt / md</span>
+          </div>
+
           <div className="section-head second">
             <span>合同原文</span>
             <button

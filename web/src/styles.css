@@ -30,6 +30,11 @@ html {
   scroll-behavior: smooth;
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   background-color: var(--bg);
@@ -469,6 +474,22 @@ a {
 
 .camera-card input {
   display: none;
+}
+
+.camera-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.camera-secondary input {
+  display: none;
+}
+
+.camera-secondary .btn {
+  width: auto;
 }
 
 .camera-icon {
@@ -1483,6 +1504,26 @@ a {
     padding: 0 16px;
   }
 
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  .confirm-head h2,
+  .report-head h2 {
+    font-size: 26px;
+  }
+
+  .camera-secondary {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .camera-secondary .btn {
+    width: 100%;
+  }
+
   .nav-inner {
     padding: 10px 16px;
   }
@@ -1522,7 +1563,7 @@ a {
     bottom: 0;
     z-index: 6;
     margin: 16px -8px -8px;
-    padding: 12px 8px;
+    padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.96);
   }
