@@ -1,4 +1,4 @@
-# 安居签 · 微型法律质询智能体
+﻿# 安居签 · 微型法律质询智能体
 
 > 一个只做租房合同的“微型法律质询智能体”：  
 > 你把合同给它，它逐条回答——**哪里有问题、依据是什么、风险多大、怎么改、怎么谈。**
@@ -144,7 +144,7 @@ flowchart TB
 | 模型 | DeepSeek `deepseek-chat` | 中文法律文本推理；OpenAI 兼容，换模型只改 BASE_URL |
 | 校验 | 本地 quote/citation/support | 防止模型编原文、编法条 |
 | 隐私 | 跳过前言、safe_fields | 姓名/电话/身份证不进 prompt、不进报告 |
-| 测试 | `unittest`，55 个 | 规则/切分/校验/去重/LLM 客户端都可离线测 |
+| 测试 | `unittest`，57 个 | 规则/切分/校验/去重/LLM 客户端都可离线测 |
 
 ---
 
@@ -242,7 +242,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 期望：
 
 ```text
-Ran 55 tests
+Ran 57 tests
 OK
 ```
 
@@ -358,3 +358,4 @@ anjuqian/
 ## License
 
 [MIT](LICENSE)
+

@@ -23,6 +23,7 @@ import json
 import random
 import re
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -85,6 +86,21 @@ ALLOWED_LAW_REFS = (
     "住房租赁条例第35条",
 )
 
+# 非陷阱类别必须在合同里出现，避免“合同本身缺条款、裁判却只认 3 个陷阱”
+STANDARD_TERMS = {
+    "parties": ("甲方", "出租人", "产权"),
+    "deposit": ("押金", "保证金"),
+    "rent": ("租金",),
+    "term": ("租期", "租赁期限"),
+    "penalty": ("违约金", "解除"),
+    "repair": ("维修",),
+    "utilities": ("水费", "电费", "水电", "燃气", "物业"),
+    "sublet": ("转租",),
+    "handover": ("交接", "验收", "清单"),
+    "safety": ("消防", "备案", "安全"),
+    "dispute": ("争议", "法院", "仲裁"),
+}
+
 _SYSTEM = f"""你是租房合同“出题器”。生成一份**合成的**住宅租赁合同，并给出结构化答案。
 
 要求：
@@ -92,6 +108,8 @@ _SYSTEM = f"""你是租房合同“出题器”。生成一份**合成的**住�
 2. 生成 2–4 个明确陷阱，必须能在条款原文中找到。
 3. 只输出 JSON，不要 Markdown。
 4. 不要出现真实姓名、身份证号、手机号、邮箱；姓名用“甲方/乙方/张某”，地址用“某市某区”。
+5. 合同必须包含常规条款：押金、租金、租期、违约金/解除、维修、水电燃气/物业、转租、交接/验收、安全/备案、争议解决。
+6. 如果某一类正是陷阱（例如故意不写交接清单），可以缺失，但必须在 traps 里列出；其余常规条款不要无故缺失。
 4. category_id 只能从：{", ".join(CATEGORY_BY_ID)}。
 5. issue_key 必须是对应类别的标准 key：{json.dumps(ISSUE_KEYS, ensure_ascii=False)}。
 6. law_refs 只能从：{", ".join(ALLOWED_LAW_REFS)}。
@@ -211,6 +229,16 @@ def _validate_case(data: dict, law_index: LawIndex) -> tuple[dict | None, list[s
                 "law_refs": [str(ref) for ref in refs],
             }
         )
+
+    if errors:
+        return None, errors
+
+    trap_categories = {finding["category_id"] for finding in findings}
+    for category_id, terms in STANDARD_TERMS.items():
+        if category_id in trap_categories:
+            continue
+        if not any(term in contract_text for term in terms):
+            errors.append(f"缺少标准条款：{category_id}（未在 traps 中声明）")
 
     if errors:
         return None, errors
@@ -352,6 +380,7 @@ def judge_case(case_id: str) -> dict:
         if item["severity"] == "high":
             high_gold += 1
         match_index = None
+        exact_clause = False
         for index, candidate in enumerate(pred):
             if index in used:
                 continue
@@ -359,7 +388,16 @@ def judge_case(case_id: str) -> dict:
                 continue
             if candidate.get("clause_index") == item["clause_index"]:
                 match_index = index
+                exact_clause = True
                 break
+        if match_index is None:
+            # 同一类别、但条款定位不同：算“类别命中、定位不准”，不直接算漏报
+            for index, candidate in enumerate(pred):
+                if index in used:
+                    continue
+                if candidate["category_id"] == item["category_id"]:
+                    match_index = index
+                    break
         if match_index is None:
             fn.append(item)
             continue
@@ -368,12 +406,12 @@ def judge_case(case_id: str) -> dict:
         candidate = pred[match_index]
         if candidate["severity"] == item["severity"]:
             severity_ok += 1
-        if candidate.get("clause_index") == item["clause_index"]:
+        if exact_clause:
             clause_ok += 1
         if item["severity"] == "high" and candidate["severity"] == "high":
             high_hit += 1
 
-    fp = [item for index, item in enumerate(pred) if index not in used]
+    extra = [item for index, item in enumerate(pred) if index not in used]
     precision = tp / len(pred) if pred else 0.0
     recall = tp / len(gold) if gold else 0.0
 
@@ -382,15 +420,17 @@ def judge_case(case_id: str) -> dict:
         "gold": len(gold),
         "pred": len(pred),
         "tp": tp,
-        "fp": len(fp),
+        "fp": len(extra),
         "fn": len(fn),
+        "extra": len(extra),
         "precision": round(precision, 3),
         "recall": round(recall, 3),
         "high_gold": high_gold,
         "high_hit": high_hit,
         "severity_ok": severity_ok,
         "clause_ok": clause_ok,
-        "fp_titles": [item["title"] for item in fp],
+        "fp_titles": [item["title"] for item in extra],
+        "extra_titles": [item["title"] for item in extra],
         "fn_titles": [item["title"] for item in fn],
     }
     SCORE_DIR.mkdir(parents=True, exist_ok=True)
@@ -399,9 +439,91 @@ def judge_case(case_id: str) -> dict:
     )
     print(
         f"judged {case_id} P={precision:.0%} R={recall:.0%} "
-        f"high={high_hit}/{high_gold} tp={tp} fp={len(fp)} fn={len(fn)}"
+        f"high={high_hit}/{high_gold} tp={tp} fp={len(extra)} fn={len(fn)}"
     )
     return score
+
+
+def report_scores() -> dict:
+    rows = []
+    for path in sorted(SCORE_DIR.glob("*.json")):
+        rows.append(json.loads(path.read_text(encoding="utf-8")))
+    if not rows:
+        print("no scores")
+        return {}
+
+    def total(key: str) -> int:
+        return sum(int(row.get(key, 0)) for row in rows)
+
+    gold = total("gold")
+    pred = total("pred")
+    tp = total("tp")
+    fp = total("fp")
+    fn = total("fn")
+    high_gold = total("high_gold")
+    high_hit = total("high_hit")
+    severity_ok = total("severity_ok")
+    clause_ok = total("clause_ok")
+    precision = tp / pred if pred else 0.0
+    recall = tp / gold if gold else 0.0
+
+    fp_counter = Counter()
+    fn_counter = Counter()
+    for row in rows:
+        fp_counter.update(row.get("fp_titles", []))
+        fn_counter.update(row.get("fn_titles", []))
+
+    lines = [
+        "# 合成题评测汇总",
+        "",
+        f"- 题数：{len(rows)}",
+        f"- gold：{gold}｜pred：{pred}",
+        f"- TP {tp}｜FP/额外 {fp}｜FN {fn}",
+        f"- precision（严格）：{precision:.1%}",
+        f"- recall：{recall:.1%}",
+        f"- 高风险：{high_hit}/{high_gold}",
+        f"- 严重度一致：{severity_ok}/{tp}",
+        f"- 条款定位一致：{clause_ok}/{tp}",
+        "",
+        "> FP 是“答案未覆盖的额外 finding”，可能是真风险，也可能是多报；不能直接当错误，需人工抽查。",
+        "",
+        "## 逐题",
+        "",
+        "| case | gold | pred | TP | FP/额外 | FN | P | R | high |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in rows:
+        lines.append(
+            f"| {row['case_id']} | {row['gold']} | {row['pred']} | {row['tp']} | "
+            f"{row['fp']} | {row['fn']} | {row['precision']:.0%} | {row['recall']:.0%} | "
+            f"{row['high_hit']}/{row['high_gold']} |"
+        )
+    lines += ["", "## 高频额外 finding（FP）", ""]
+    for title, count in fp_counter.most_common(10):
+        lines.append(f"- {title} ×{count}")
+    lines += ["", "## 高频漏报", ""]
+    for title, count in fn_counter.most_common(10):
+        lines.append(f"- {title} ×{count}")
+
+    SYNTH.mkdir(parents=True, exist_ok=True)
+    (SYNTH / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(
+        f"summary cases={len(rows)} P={precision:.0%} R={recall:.0%} "
+        f"high={high_hit}/{high_gold} tp={tp} fp={fp} fn={fn}"
+    )
+    print(f"report -> {SYNTH / 'REPORT.md'}")
+    return {
+        "cases": len(rows),
+        "gold": gold,
+        "pred": pred,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "high_hit": high_hit,
+        "high_gold": high_gold,
+    }
 
 
 def main() -> int:
@@ -419,6 +541,9 @@ def main() -> int:
 
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=3)
+    run.add_argument("--report", action="store_true")
+
+    sub.add_parser("report")
 
     args = parser.parse_args()
 
@@ -447,6 +572,12 @@ def main() -> int:
                 judge_case(case_id)
             except (LLMConfigError, LLMError, RuntimeError) as exc:
                 print(f"case {index} failed: {exc}", file=sys.stderr)
+        if args.report:
+            report_scores()
+        return 0
+
+    if args.command == "report":
+        report_scores()
         return 0
 
     return 1
