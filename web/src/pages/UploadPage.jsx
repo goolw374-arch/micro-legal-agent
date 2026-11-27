@@ -21,26 +21,80 @@ export default function UploadPage({
   error,
   focus,
   onToggleFocus,
+  onOcrFiles,
 }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [localError, setLocalError] = useState("");
+  const [dragOver, setDragOver] = useState(false);
 
-  async function handleFile(event) {
-    const next = event.target.files?.[0];
-    if (!next) return;
-    if (!/\.(jpg|jpeg|png|pdf|txt|md)$/i.test(next.name)) {
+  async function walkEntry(entry, out) {
+    if (entry.isFile) {
+      const next = await new Promise((resolve, reject) => entry.file(resolve, reject));
+      out.push(next);
+      return;
+    }
+    if (entry.isDirectory) {
+      const reader = entry.createReader();
+      while (true) {
+        const batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+        if (!batch.length) break;
+        for (const child of batch) await walkEntry(child, out);
+      }
+    }
+  }
+
+  async function filesFromDataTransfer(dataTransfer) {
+    const items = [...(dataTransfer.items || [])];
+    if (!items.length) return [...(dataTransfer.files || [])];
+    const out = [];
+    for (const item of items) {
+      const entry = item.webkitGetAsEntry?.();
+      if (entry) {
+        await walkEntry(entry, out);
+      } else {
+        const next = item.getAsFile?.();
+        if (next) out.push(next);
+      }
+    }
+    return out;
+  }
+
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList || [])
+      .filter((item) => /\.(jpg|jpeg|png|pdf|txt|md)$/i.test(item.name))
+      .sort((left, right) =>
+        left.name.localeCompare(right.name, undefined, { numeric: true })
+      );
+
+    if (!files.length) {
       setLocalError("支持 jpg / png / pdf / txt / md。");
       return;
     }
-    setFile(next);
-    setPreview(next.type.startsWith("image/") ? URL.createObjectURL(next) : "");
+
+    setFile(files[0]);
+    setPreview(
+      files.length === 1 && files[0].type.startsWith("image/")
+        ? URL.createObjectURL(files[0])
+        : ""
+    );
     setLocalError("");
     try {
-      await onOcr(next);
+      await onOcrFiles(files);
     } catch {
       // 错误由 App 统一展示，文件保留，可点“照片识别”重试
     }
+  }
+
+  function handleFile(event) {
+    handleFiles(event.target.files);
+  }
+
+  async function handleDrop(event) {
+    event.preventDefault();
+    setDragOver(false);
+    const files = await filesFromDataTransfer(event.dataTransfer);
+    await handleFiles(files);
   }
 
   async function retryOcr() {
@@ -117,7 +171,15 @@ export default function UploadPage({
       </section>
 
       <section className="upload-grid">
-        <div className="card card-pad upload-card">
+        <div
+          className={dragOver ? "card card-pad upload-card drag-over" : "card card-pad upload-card"}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={handleDrop}
+        >
           <div className="section-head">
             <span>合同照片</span>
             <span>{file ? file.name : "支持 jpg / png / pdf"}</span>
@@ -168,10 +230,14 @@ export default function UploadPage({
           <div className="camera-secondary">
             <label className="btn btn-ghost">
               从相册 / 文件选择
-              <input type="file" accept={ACCEPT} onChange={handleFile} />
+              <input type="file" accept={ACCEPT} multiple onChange={handleFile} />
             </label>
             <span className="micro">支持 jpg / png / pdf / txt / md</span>
           </div>
+
+          <p className="drop-hint">
+            也可以把合同图片/文件夹直接拖进来，按文件名顺序识别。
+          </p>
 
           <div className="section-head second">
             <span>合同原文</span>

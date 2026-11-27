@@ -492,6 +492,18 @@ a {
   width: auto;
 }
 
+.drop-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.upload-card.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
 .camera-icon {
   flex: none;
   display: grid;

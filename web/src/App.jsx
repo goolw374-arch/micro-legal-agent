@@ -39,13 +39,30 @@ export default function App() {
   }
 
   async function handleOcr(file) {
+    return handleOcrFiles([file]);
+  }
+
+  async function handleOcrFiles(files) {
+    const list = Array.from(files || []).filter(Boolean);
+    if (!list.length) return null;
+
     setLoading(true);
     setError("");
     try {
-      const data = await ocrContract(file);
-      setText(data.text);
-      setImageUrl(data.image_url ? assetUrl(data.image_url) : "");
-      return data;
+      const texts = [];
+      let firstImage = "";
+      for (let index = 0; index < list.length; index += 1) {
+        const data = await ocrContract(list[index]);
+        if (data.text) {
+          texts.push(list.length > 1 ? `【第 ${index + 1} 页】\n${data.text}` : data.text);
+        }
+        if (!firstImage && data.image_url) {
+          firstImage = assetUrl(data.image_url);
+        }
+        setText(texts.join("\n\n"));
+      }
+      setImageUrl(firstImage);
+      return { text: texts.join("\n\n"), image_url: firstImage };
     } catch (err) {
       setError(err.message || "识别失败：请换一张更清晰的合同照片。");
       throw err;
@@ -106,6 +123,7 @@ export default function App() {
           onTextChange={setText}
           onNext={startReview}
           onOcr={handleOcr}
+          onOcrFiles={handleOcrFiles}
           loading={loading}
           error={error}
           focus={focus}
