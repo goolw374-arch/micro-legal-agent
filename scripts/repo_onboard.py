@@ -10,6 +10,12 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -144,6 +150,213 @@ def _docker(root: Path) -> list[str]:
     return []
 
 
+@dataclass
+class CommandResult:
+    command: str
+    returncode: int
+    stdout: str
+    stderr: str
+    seconds: float
+
+    @property
+    def ok(self) -> bool:
+        return self.returncode == 0
+
+
+_SKIP_NAMES = {
+    ".git",
+    "node_modules",
+    ".venv",
+    ".venv-ocr",
+    ".venv-onboard",
+    "dist",
+    "build",
+    ".next",
+    "__pycache__",
+    ".pytest_cache",
+    ".env",
+    "uploads",
+}
+
+
+def _copy_ignore(root: Path):
+    def ignore(directory: str, names: list[str]) -> set[str]:
+        ignored: set[str] = set()
+        for name in names:
+            path = Path(directory) / name
+            try:
+                relative = path.relative_to(root).as_posix()
+            except ValueError:
+                relative = name
+            if name in _SKIP_NAMES or relative in {"data/samples/private", "data/synthetic"}:
+                ignored.add(name)
+        return ignored
+
+    return ignore
+
+
+def _run(command: str, cwd: Path, timeout: int) -> CommandResult:
+    started = time.perf_counter()
+    try:
+        process = subprocess.run(
+            command,
+            cwd=str(cwd),
+            shell=True,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
+        return CommandResult(
+            command=command,
+            returncode=process.returncode,
+            stdout=process.stdout or "",
+            stderr=process.stderr or "",
+            seconds=time.perf_counter() - started,
+        )
+    except subprocess.TimeoutExpired as exc:
+        return CommandResult(
+            command=command,
+            returncode=124,
+            stdout=(exc.stdout or "") if isinstance(exc.stdout, str) else "",
+            stderr=f"timeout after {timeout}s",
+            seconds=time.perf_counter() - started,
+        )
+
+
+def _tail(text: str, lines: int = 20) -> str:
+    values = [line for line in (text or "").splitlines() if line.strip()]
+    return "\n".join(values[-lines:])
+
+
+def _node_auto_commands(root: Path, allow_scripts: bool) -> list[str]:
+    if not (root / "package.json").exists():
+        return []
+    if (root / "package-lock.json").exists():
+        install = "npm ci"
+    elif (root / "pnpm-lock.yaml").exists():
+        install = "pnpm install"
+    elif (root / "yarn.lock").exists():
+        install = "yarn install"
+    else:
+        install = "npm install"
+    if not allow_scripts:
+        install += " --ignore-scripts"
+    commands = [install]
+    package = _package_json(root)
+    scripts = package.get("scripts") or {}
+    for name in ("test", "build"):
+        if name in scripts:
+            if (root / "pnpm-lock.yaml").exists():
+                commands.append(f"pnpm run {name}")
+            elif (root / "yarn.lock").exists():
+                commands.append(f"yarn run {name}")
+            else:
+                commands.append(f"npm run {name}")
+    return commands
+
+
+def _python_auto_commands(root: Path) -> list[str]:
+    if not (root / "pyproject.toml").exists() and not (root / "requirements.txt").exists():
+        return []
+    if sys.platform == "win32":
+        pip = ".venv-onboard\\Scripts\\pip.exe"
+        python = ".venv-onboard\\Scripts\\python.exe"
+    else:
+        pip = ".venv-onboard/bin/pip"
+        python = ".venv-onboard/bin/python"
+    commands = [
+        f'"{sys.executable}" -m venv .venv-onboard',
+        f"{pip} install --upgrade pip",
+    ]
+    if (root / "requirements.txt").exists():
+        commands.append(f"{pip} install -r requirements.txt")
+    elif (root / "pyproject.toml").exists():
+        commands.append(f"{pip} install -e .")
+    if (root / "tests").exists():
+        commands.append(f"{python} -m unittest discover -s tests -v")
+    elif (root / "pytest.ini").exists() or "pytest" in _read(root / "pyproject.toml"):
+        commands.append(f"{python} -m pytest -q")
+    return commands
+
+
+def _write_result(result_path: Path, root: Path, workdir: Path, results: list[CommandResult], allow_scripts: bool) -> str:
+    lines = [
+        "# SETUP_RESULT",
+        "",
+        f"- 原仓库：`{root}`",
+        f"- 隔离工作目录：`{workdir}`",
+        f"- 模式：auto（安装 + 测试/构建）",
+        f"- 生命周期脚本：{'允许' if allow_scripts else '禁用'}",
+        "- 注意：这是隔离副本里执行的；`.env` 未复制，未 push。",
+        "",
+        "## 命令结果",
+        "",
+    ]
+    for result in results:
+        status = "OK" if result.ok else f"FAIL({result.returncode})"
+        lines += [
+            f"### {status} `{result.command}`",
+            "",
+            f"- 用时：{result.seconds:.1f}s",
+            "",
+        ]
+        tail = _tail(result.stdout + "\n" + result.stderr)
+        if tail:
+            lines += ["```text", tail, "```", ""]
+        if not result.ok:
+            lines += ["> 失败即停：后续命令未执行。", ""]
+    lines += [
+        "## 下一步",
+        "",
+        "- 成功：读 README / 跑服务 / 补 `.env.example`；",
+        "- 失败：看上面的日志，判断是依赖、系统库、服务还是代码问题；",
+        "- 不要直接 push，交 PR 或 diff 给人 review。",
+        "",
+    ]
+    result_path.write_text("\n".join(lines), encoding="utf-8")
+    return "\n".join(lines)
+
+
+def auto_run(root: Path, plan_path: Path, allow_scripts: bool, timeout: int, keep_workdir: bool) -> int:
+    plan = build_plan(root)
+    plan_path.write_text(plan, encoding="utf-8")
+    print(f"wrote {plan_path}")
+
+    temporary = Path(tempfile.mkdtemp(prefix="repo-onboard-"))
+    workdir = temporary / root.name
+    shutil.copytree(root, workdir, ignore=_copy_ignore(root))
+    print(f"workdir: {workdir}")
+
+    commands = _node_auto_commands(workdir, allow_scripts) + _python_auto_commands(workdir)
+    if not commands:
+        print("no Node/Python setup commands detected")
+        shutil.rmtree(temporary, ignore_errors=True)
+        return 1
+
+    results: list[CommandResult] = []
+    for command in commands:
+        print(f"$ {command}")
+        result = _run(command, workdir, timeout)
+        results.append(result)
+        status = "OK" if result.ok else f"FAIL({result.returncode})"
+        print(f"  {status} in {result.seconds:.1f}s")
+        if not result.ok:
+            break
+
+    result_path = plan_path.with_name("SETUP_RESULT.md")
+    _write_result(result_path, root, workdir, results, allow_scripts)
+    print(f"wrote {result_path}")
+
+    if not keep_workdir:
+        shutil.rmtree(temporary, ignore_errors=True)
+    else:
+        print(f"kept workdir: {workdir}")
+
+    return 0 if all(result.ok for result in results) else 1
+
+
 def build_plan(root: Path) -> str:
     node_projects = _node_projects(root)
     pyproject = _pyproject(root)
@@ -229,11 +442,25 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, default=Path("."))
     parser.add_argument("--out", type=Path, default=Path("SETUP_PLAN.md"))
+    parser.add_argument("--auto", action="store_true", help="在隔离副本里安装并跑测试/构建")
+    parser.add_argument("--allow-scripts", action="store_true", help="允许 npm 生命周期脚本（默认禁用）")
+    parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--keep-workdir", action="store_true")
     args = parser.parse_args()
     root = args.repo.resolve()
     if not root.is_dir():
         print(f"not a directory: {root}")
         return 2
+
+    if args.auto:
+        return auto_run(
+            root,
+            args.out,
+            allow_scripts=args.allow_scripts,
+            timeout=args.timeout,
+            keep_workdir=args.keep_workdir,
+        )
+
     plan = build_plan(root)
     args.out.write_text(plan, encoding="utf-8")
     print(f"wrote {args.out} ({len(plan)} chars)")
