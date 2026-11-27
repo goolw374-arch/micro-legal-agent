@@ -1,143 +1,149 @@
-# 安居签 · 租房合同体检 Agent
+# 安居签 · 微型法律质询智能体
 
-> 签之前，先过一遍。
+> 一个只做租房合同的“微型法律质询智能体”：  
+> 你把合同给它，它逐条回答——**哪里有问题、依据是什么、风险多大、怎么改、怎么谈。**
 
-安居签是一个面向租客的租房合同审查与谈判助手：上传合同照片/文本，逐条找出押金、维修、转租、违约金、安全责任等风险，给出**原文 + 法条 + 修改建议 + 谈判话术**。
-
-> 风险提示，不构成法律意见。重大纠纷请咨询执业律师或当地法律援助。
-
----
-
-## 功能
-
-- **合同上传**：jpg / png / pdf / txt / md；图片走本地 RapidOCR，PDF 优先读文本层。
-- **OCR 可编辑**：识别结果直接进入“合同原文”，错字可以手动改。
-- **字段确认**：月租、押金、租期、城市由用户确认，避免 OCR 误读进入报告。
-- **14 类风险审查**：主体/押金/租金/租期/违约金/维修/费用/转租/交接/使用/安全/争议/隐私/格式条款。
-- **规则 + LLM 双层判断**：规则负责缺失、金额、期限等可复现判断；LLM 负责语义判断。
-- **原文/法条核对**：LLM 给出的 quote、support、law_refs 会被本地校验，减少编造。
-- **风险报告**：高/中/低 + 评分 + 原文 + 理由 + 建议。
-- **谈判话术**：`POST /api/negotiate` 生成 friendly / firm / fallback 三条消息，失败回退模板。
-- **法规检索**：BM25 + 可选 BGE 语义重排；按城市过滤“全国 + 合同城市”。
+> ⚠️ 风险提示，不构成法律意见。重大纠纷请咨询执业律师或当地法律援助。
 
 ---
 
-## 架构
+## 1. 它是什么
+
+不是通用法律聊天机器人，而是一个**窄领域、可核对、能落地**的法律质询 Agent：
+
+```text
+合同照片/文本
+  → 条款切分
+  → 规则初筛
+  → 法条检索（BM25 + BGE）
+  → LLM 逐条质询
+  → 原文/法条/引用校验
+  → 风险报告 + 谈判话术
+```
+
+它回答四类问题：
+
+| 用户的问题 | Agent 的交付 |
+|---|---|
+| 这份合同哪里有问题？ | 风险报告：原文 + 法条 + 后果 + 修改建议 |
+| 这条到底什么意思？ | 条款解释 + 法条依据 |
+| 房东不肯改怎么办？ | friendly / firm / fallback 三条话术 |
+| 退租押金被扣怎么办？ | 证据清单 + 谈判/投诉路径 |
+
+**不做：** 找房、签约、支付、担保、律师撮合、通用法律咨询。
+
+---
+
+## 2. 一次质询发生了什么
 
 ```mermaid
-flowchart LR
-    U[租客] --> W[React + Vite]
-    W -->|/api/ocr| O[RapidOCR]
-    W -->|/api/review| A[FastAPI]
-    W -->|/api/negotiate| N[谈判话术]
-    A --> R[规则引擎]
-    A --> B[BM25 / BGE 检索]
-    A --> L[DeepSeek]
-    A --> V[原文 / 法条 / 引用校验]
+sequenceDiagram
+    participant U as 用户
+    participant W as React / QMuse
+    participant A as FastAPI
+    participant O as RapidOCR
+    participant R as 规则 + 检索
+    participant L as DeepSeek
+    participant V as 校验
+
+    U->>W: 拍照 / 上传合同
+    W->>A: POST /api/ocr
+    A->>O: 图片 / PDF
+    O-->>A: 文字
+    A-->>W: 合同原文（可编辑）
+    U->>W: 确认月租 / 押金 / 租期
+    W->>A: POST /api/review
+    A->>R: 切分条款 + 规则初筛 + BM25/BGE 检索
+    R-->>A: 候选法条 + 规则提示
+    A->>L: 当前条款 + 候选法条 + 字段
+    L-->>A: findings JSON
+    A->>V: 核对 quote / support / law_refs
+    V-->>A: 通过 / 降级 / 丢弃
+    A-->>W: 评分 + findings
+    U->>W: 生成谈判话术
+    W->>A: POST /api/negotiate
+    A->>L: findings
+    L-->>A: 三条话术
+    A-->>W: friendly / firm / fallback
 ```
 
-设计原则：**薄 Agent，厚能力**。不做多 Agent 编排，把可复现的判断交给代码，把语义判断交给模型，再用本地校验兜底。
+关键点：**模型只负责“判断语义”，代码负责“可复现事实”**。
 
-更多：
-
-- [架构](docs/architecture.md)
-- [架构决策](docs/architecture-decisions.md)
-- [LLM / 代码边界](docs/llm-code-boundary.md)
-- [检索与栈](docs/rag-and-stack.md)
-
----
-
-## 快速开始
-
-### 1. 环境
-
-- Python 3.12+
-- Node.js 20+
-- 可选：DeepSeek API Key（没有 Key 时规则层仍可跑）
-
-### 2. 后端
-
-> Windows 下把下文命令里的 `bin/` 换成 `Scripts\`，例如 `.venv\Scripts\pip`。
-
-```bash
-python -m venv .venv
-.venv/bin/pip install -e ".[web,docs,rag]"
-
-# 可选：BGE 语义向量
-.venv/bin/pip install -e ".[semantic]"
-
-cp .env.example .env
-# 编辑 .env，填入 LLM_API_KEY
-```
-
-OCR 单独一个 venv（Windows 用 `.venv-ocr\Scripts\python.exe`，Linux 用 `.venv-ocr/bin/python`）：
-
-```bash
-python -m venv .venv-ocr
-.venv-ocr/bin/pip install rapidocr onnxruntime
-```
-
-启动：
-
-```bash
-.venv/bin/python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
-```
-
-### 3. 语义向量（可选）
-
-```bash
-HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_XET=1 \
-  .venv/bin/python scripts/build_law_vectors.py
-```
-
-没有生成向量时，检索自动退回 BM25 / TF-IDF。
-
-### 4. 前端
-
-```bash
-cd web
-npm install
-npm run dev -- --host 127.0.0.1 --port 5173
-```
-
-打开：
-
-- 前端：http://127.0.0.1:5173
-- API 文档：http://127.0.0.1:8000/docs
-
----
-
-## API
-
-| 方法 | 路径 | 作用 |
+| 谁做 | 做什么 | 为什么 |
 |---|---|---|
-| GET | `/api/health` | 健康检查 |
-| POST | `/api/ocr` | 图片/PDF/txt 转文字 |
-| POST | `/api/review` | 合同文本 + 字段 → 风险报告 |
-| POST | `/api/negotiate` | findings → 三条谈判话术 |
-
-示例：
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/review \
-  -H "Content-Type: application/json" \
-  -d '{"text":"合同正文...","fields":{"city":"广州","rent_monthly":1500,"deposit":1500}}'
-```
+| 代码 | 切分、金额/期限计算、缺失检测、法条检索、引用校验 | 必须可复现、可测试 |
+| LLM | 这条到底在说什么、对租客影响多大、怎么改 | 语义判断 |
+| 校验层 | quote 是否在原文、法条是否存在、support 是否可核对 | 防编造 |
+| 用户 | 确认月租/押金/租期/城市 | OCR 会错，关键字段必须人工确认 |
 
 ---
 
-## 数据与评测
+## 3. 架构
 
-### 合同
+```mermaid
+flowchart TB
+    subgraph CLIENT["表现层"]
+        W["React + Vite<br/>拍照 / 编辑 / 报告 / 话术"]
+    end
 
-仓库**不包含真实合同**。真实样本在本地 `data/samples/private/`，已被 `.gitignore` 排除。
+    subgraph API["接口层 · FastAPI"]
+        H["/api/health"]
+        O["/api/ocr"]
+        R["/api/review"]
+        N["/api/negotiate"]
+    end
 
-公开示例：
+    subgraph CORE["能力层"]
+        S["条款切分<br/>segmenter"]
+        K["规则引擎<br/>14 类风险 / 11 组检查"]
+        Q["检索<br/>BM25 + BGE + 城市过滤"]
+        P["LLM 编排<br/>逐条质询 + JSON"]
+        V["校验<br/>quote / citation / support"]
+        D["去重 / 严重度校准 / 评分"]
+    end
 
-- `data/samples/sample_contract.txt`：合成合同，故意埋了 6 个风险点；
-- `data/samples/sample_chat.json`：合成聊天承诺。
+    subgraph DATA["知识与数据"]
+        L[("法规库 1560 条<br/>民法典 / 条例 / 解释 / 地方法规")]
+        E[("案例 4 条")]
+        G[("gold 5 份 / 60 条")]
+    end
 
-### 法规库
+    W --> H & O & R & N
+    O --> OCR["RapidOCR"]
+    R --> S --> K --> Q --> P --> V --> D
+    Q --> L
+    P --> LLM["DeepSeek API"]
+    D --> W
+    N --> LLM
+```
+
+设计原则：**薄 Agent，厚能力**。
+
+- 不做多 Agent：一条主线，拆开只会增加延迟和故障点；
+- 不做固定工作流：哪些条款要审、要不要改，由规则 + LLM 结合判断；
+- 不做微调：5 份合同、60 条 gold 不够，先靠 prompt + 规则 + 检索；
+- 不迷信向量：BM25 是默认，BGE 是可选重排，A/B 不达标就不默认开。
+
+---
+
+## 4. 技术栈与选型理由
+
+| 层 | 选型 | 为什么 |
+|---|---|---|
+| 前端 | React 18 + Vite | 拍照/OCR/编辑/报告交互多；QMuse 也要求 React |
+| 后端 | FastAPI | Python 生态能跑 OCR/BGE；接口轻 |
+| OCR | RapidOCR + onnxruntime | 本地、免费、中文印刷体够用；手写会错，所以原文可编辑 |
+| 条款切分 | 规则 + 中文标题层级 | 合同有“第X条/一、/1、”层级，先切对再谈审 |
+| 规则 | 14 类风险、11 组检查 | 缺失条款、金额/期限/比例越界、单方条款可复现 |
+| 检索 | BM25；可选 BGE-small-zh | BM25 抓关键词，BGE 抓语义；按城市过滤 |
+| 模型 | DeepSeek `deepseek-chat` | 中文法律文本推理；OpenAI 兼容，换模型只改 BASE_URL |
+| 校验 | 本地 quote/citation/support | 防止模型编原文、编法条 |
+| 隐私 | 跳过前言、safe_fields | 姓名/电话/身份证不进 prompt、不进报告 |
+| 测试 | `unittest`，55 个 | 规则/切分/校验/去重/LLM 客户端都可离线测 |
+
+---
+
+## 5. 知识库
 
 | 类别 | 条数 |
 |---|---|
@@ -150,11 +156,112 @@ curl -X POST http://127.0.0.1:8000/api/review \
 | 上海住房租赁条例 | 66 |
 | **合计** | **1560** |
 
-全部 `needs_review=true`：未逐条对照官方 PDF/公报，不能直接当最终法律依据。
+- 检索按 `fields.city` 过滤：全国法 + 合同城市地方条例；
+- 全部 `needs_review=true`：未逐条对照官方 PDF/公报，不能直接当最终法律依据；
+- 案例 4 条，见 `data/laws/cases/`。
 
-### 指标
+---
 
-5 份合同、60 条 gold（单标注者、AI 辅助）：
+## 6. 如何复现
+
+> 详细版（Windows、常见问题、API 示例）见 [docs/reproduce.md](docs/reproduce.md)。
+
+### 6.0 环境
+
+- Python 3.12+
+- Node.js 20+
+- 可选：DeepSeek API Key
+
+> Windows 下把命令里的 `bin/` 换成 `Scripts\`。
+
+### 6.1 后端
+
+```bash
+git clone https://github.com/你的用户名/micro-legal-agent.git
+cd micro-legal-agent
+
+python -m venv .venv
+.venv/bin/pip install -e ".[web,docs,rag]"
+
+# 可选：BGE 语义向量
+.venv/bin/pip install -e ".[semantic]"
+
+cp .env.example .env
+# 编辑 .env，填入 LLM_API_KEY
+```
+
+### 6.2 OCR 环境
+
+```bash
+python -m venv .venv-ocr
+.venv-ocr/bin/pip install rapidocr onnxruntime
+```
+
+> 后端默认找 `.venv-ocr/Scripts/python.exe`（Windows）或 `.venv-ocr/bin/python`（Linux）；
+> 也可以用 `OCR_PYTHON=/path/to/python` 覆盖。
+
+### 6.3 生成法条向量（可选）
+
+```bash
+HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_XET=1 \
+  .venv/bin/python scripts/build_law_vectors.py
+```
+
+没有向量时，检索自动退回 BM25 / TF-IDF。
+
+### 6.4 启动后端
+
+```bash
+.venv/bin/python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
+```
+
+### 6.5 启动前端
+
+```bash
+cd web
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+打开：
+
+- 前端：http://127.0.0.1:5173
+- API 文档：http://127.0.0.1:8000/docs
+
+### 6.6 跑测试
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+期望：
+
+```text
+Ran 55 tests
+OK
+```
+
+### 6.7 不用前端，直接跑 CLI
+
+```bash
+.venv/bin/python -m app.scripts.review_contract \
+  --contract data/samples/sample_contract.txt \
+  --no-llm
+```
+
+### 6.8 直接调 API
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/review \
+  -H "Content-Type: application/json" \
+  -d '{"text":"合同正文...","fields":{"city":"广州","rent_monthly":1500,"deposit":1500}}'
+```
+
+---
+
+## 7. 评测
+
+5 份住宅合同、60 条 gold（单标注者、AI 辅助）：
 
 ```text
 precision 87%
@@ -163,11 +270,20 @@ recall 97%
 ```
 
 > 这是小样本、单标注者、AI 辅助结果，不是 benchmark，也不代表泛化准确率。
-> 评测协议与实验记录见 [docs/eval-protocol.md](docs/eval-protocol.md)、[data/eval/SUMMARY.md](data/eval/SUMMARY.md)。
+> 评测协议见 [docs/eval-protocol.md](docs/eval-protocol.md)，实验记录见 [data/eval/](data/eval/)。
+
+做过的实验（默认关闭）：
+
+- LLM 法条重排；
+- 按风险类别分组检索；
+- BGE 语义重排；
+- 三种去重方案。
+
+结论：没有一项稳定超过 baseline，所以默认全部关闭；详见 `data/eval/RERANK_AB.md`、`RETRIEVAL.md`、`DEDUPE_AB.md`。
 
 ---
 
-## 目录
+## 8. 目录
 
 ```text
 anjuqian/
@@ -186,7 +302,7 @@ anjuqian/
 │  └─ eval/         # gold 与评测记录
 ├─ docs/
 ├─ deploy/          # systemd / nginx
-├─ scripts/         # 建库、评测、导入
+├─ scripts/         # 建库、评测、OCR
 ├─ tests/
 ├─ web/             # React + Vite
 ├─ pyproject.toml
@@ -195,35 +311,25 @@ anjuqian/
 
 ---
 
-## 测试
+## 9. 边界
 
-```bash
-.venv/bin/python -m unittest discover -s tests -v
-```
-
-当前 **55 个测试**通过。
-
----
-
-## 边界与限制
-
-- 不是法律意见；高风险条款建议找律师/法律援助。
-- OCR 对手写数字不稳定，所以有“合同原文可编辑 + 字段确认”。
-- 目前只有 5 份完整住宅合同；gold 是单标注者、AI 辅助，不是双人独立标注。
-- 法条库、案例库仍在补齐；所有法条 `needs_review=true`。
+- 不是法律意见；高风险条款建议找律师/法律援助；
+- OCR 对手写数字不稳定，所以有“合同原文可编辑 + 字段确认”；
+- 目前只有 5 份完整住宅合同；gold 是单标注者、AI 辅助；
+- 法条库仍在补齐，全部 `needs_review=true`；
 - 不做找房、签约、支付、担保、律师撮合。
 
 ---
 
-## 部署
+## 10. 部署
 
-见 [deploy/README.md](deploy/README.md)：FastAPI + systemd + nginx + HTTPS；前端可托管在 QMuse。
+见 [deploy/README.md](deploy/README.md)。
 
 > QMuse 云服务是 Hono/JS 云函数，跑不了本项目的 Python OCR/BGE；本项目走 `--cloud-mode EXTERNAL` + 外部 Python 后端。
 
 ---
 
-## 开源与安全
+## 11. 开源与安全
 
 - [开源检查清单](docs/open-source.md)
 - 不要提交 `.env`、真实合同、上传文件；密钥泄露请立即轮换。
@@ -234,5 +340,3 @@ anjuqian/
 ## License
 
 [MIT](LICENSE)
-
-法条文本来自官方公开来源，标注在 `data/laws/sources.json`；案例为公开案例摘要，详见 `data/laws/cases/README.md`。

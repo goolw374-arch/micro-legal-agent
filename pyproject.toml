@@ -1,7 +1,7 @@
 [project]
-name = "anjuqian"
+name = "micro-legal-agent"
 version = "0.1.0"
-description = "安居签：租房合同体检 Agent"
+description = "安居签：微型法律质询智能体（租房合同审查 / 谈判 / 证据）"
 requires-python = ">=3.11"
 dependencies = []
 
