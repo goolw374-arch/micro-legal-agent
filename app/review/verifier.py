@@ -21,7 +21,8 @@ from .text import cn_to_int, normalize, tokenize
 def parse_ref(ref: str) -> tuple[str, int] | None:
     """解析「民法典第712条」/「第712条」。
 
-    目前语料只有民法典；其他法律返回 (None, no)，核对时会判为未验证。
+    目前语料按 law_id 存；地方条例/司法解释也支持别名。
+    解析不到对应 law_id 时返回 (None, no)，核对时会判为未验证。
     """
     text = (ref or "").strip()
     match = re.search(r"第([零〇一二三四五六七八九十百千\d]+)条", text)
@@ -30,8 +31,20 @@ def parse_ref(ref: str) -> tuple[str, int] | None:
     article_no = cn_to_int(match.group(1))
     if article_no <= 0:
         return None
-    law_id = "civil_code" if "民法典" in text else None
-    return law_id, article_no
+
+    aliases = (
+        ("北京市住房租赁条例", "beijing_rental_regulation"),
+        ("上海市住房租赁条例", "shanghai_rental_regulation"),
+        ("广州市房屋租赁管理规定", "guangzhou_housing_rental_regulation"),
+        ("住房租赁条例", "housing_rental_regulation_2025"),
+        ("合同编通则", "contract_general_interpretation_2023"),
+        ("城镇房屋租赁", "lease_interpretation_2020"),
+        ("民法典", "civil_code"),
+    )
+    for alias, law_id in aliases:
+        if alias in text:
+            return law_id, article_no
+    return None, article_no
 
 
 class LawIndex:

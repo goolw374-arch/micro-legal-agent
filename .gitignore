@@ -23,6 +23,7 @@ web/.qmuse/
 
 # 真实合同与 PII：绝不能公开
 data/samples/private/
+data/synthetic/
 uploads/
 data/cache/
 fastembed_cache/

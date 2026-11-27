@@ -286,6 +286,19 @@ recall 97%
 
 结论：没有一项稳定超过 baseline，所以默认全部关闭；详见 `data/eval/RERANK_AB.md`、`RETRIEVAL.md`、`DEDUPE_AB.md`。
 
+### 7.1 合成数据闭环（防答案泄漏）
+
+```bash
+python -m app.scripts.synthetic_loop run --count 3
+```
+
+- 出题器生成 `public/合同` 与 `sealed/答案` 两份文件；
+- 解题器只读 `public/`，代码断言里面没有答案字段；
+- 裁判只读 `sealed/` + `predictions/`，判分前校验答案 SHA-256；
+- 这不是训练权重，是自动造题 + 自动评测。
+
+详见 [docs/synthetic-loop.md](docs/synthetic-loop.md)。
+
 ---
 
 ## 8. 目录
