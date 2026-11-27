@@ -179,6 +179,18 @@ flowchart TB
 
 > Windows 下把命令里的 `bin/` 换成 `Scripts\`。
 
+### 6.0.1 两种配置方式
+
+**A. 手动配置**
+
+按下面的 6.1–6.8 一步步来；完整版见 [docs/setup-manual.md](docs/setup-manual.md)。
+
+**B. 让 AI 编程助手配置**
+
+把仓库交给 Codex / Claude Code / Cursor / DeepSeek Harness，先读 [AGENTS.md](AGENTS.md)，再用 [docs/ai-agent-setup.md](docs/ai-agent-setup.md) 里的提示词模板。
+
+> 给 AI 的重点不是“帮我配一下”，而是：读 AGENTS.md、按步骤做、跑验收、守住禁止事项、最后给 diff 和测试结果。
+
 ### 6.1 后端
 
 ```bash
