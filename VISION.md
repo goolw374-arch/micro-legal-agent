@@ -54,6 +54,7 @@
 - 案件状态与记忆；
 - 版本化法规库 + 案例库；
 - 审计、引用追溯、人工升级；
+- **自我改进闭环**：Generator–Solver–Judge，出题、解题、裁判、回流，见 [docs/self-training.md](docs/self-training.md)；
 - 相邻领域复制：劳动、消费、交通等，**每个领域独立数据与评测**。
 
 ---

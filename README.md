@@ -299,6 +299,9 @@ python -m app.scripts.synthetic_loop run --count 3
 
 详见 [docs/synthetic-loop.md](docs/synthetic-loop.md)。
 
+> 这套闭环的长期形态叫“自己训练自己”：Generator–Solver–Judge，先自动找错，再逐步走向 prompt/规则优化与微调。
+> 设计、风险与路线见 [docs/self-training.md](docs/self-training.md)。
+
 ---
 
 ## 8. 目录
