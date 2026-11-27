@@ -57,6 +57,8 @@ flowchart LR
 
 ### 2. 后端
 
+> Windows 下把下文命令里的 `bin/` 换成 `Scripts\`，例如 `.venv\Scripts\pip`。
+
 ```bash
 python -m venv .venv
 .venv/bin/pip install -e ".[web,docs,rag]"
