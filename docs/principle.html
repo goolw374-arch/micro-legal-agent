@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>安居签 · 智能体原理</title>
+<style>
+  :root{
+    --paper:#f6f3ec;
+    --ink:#1b2430;
+    --muted:#5b6773;
+    --line:#ddd5c6;
+    --card:#fffdf8;
+    --blue:#2563eb;
+    --blue-soft:#e9efff;
+    --amber:#b45309;
+    --amber-soft:#fdf1df;
+    --green:#047857;
+    --green-soft:#e6f5ef;
+    --red:#b91c1c;
+    --red-soft:#fdecec;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper)}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{
+    width:1680px;
+    min-height:980px;
+    padding:38px 54px 30px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  /* ---------- header ---------- */
+  header{padding-bottom:6px}
+  .eyebrow{
+    font-size:12px;letter-spacing:.2em;font-weight:800;color:var(--muted);
+  }
+  h1{
+    font-size:38px;line-height:1.16;margin:8px 0 8px;letter-spacing:-.01em;
+  }
+  h1 em{font-style:normal;color:var(--blue)}
+  .sub{font-size:15px;color:var(--muted);margin:0}
+
+  /* ---------- band ---------- */
+  .band{
+    display:flex;gap:18px;
+    border-top:1px solid var(--line);
+    padding-top:12px;
+  }
+  .band-label{
+    flex:0 0 104px;display:flex;flex-direction:column;gap:1px;
+  }
+  .band-label .num{font-size:30px;font-weight:900;line-height:1}
+  .band-label .name{font-size:15px;font-weight:800}
+  .band-label small{font-size:11px;color:var(--muted)}
+  .run .num{color:var(--blue)}
+  .know .num{color:var(--amber)}
+  .update .num{color:var(--green)}
+  .trade .num{color:#6d28d9}
+  .band-body{flex:1;min-width:0}
+
+  /* ---------- cards ---------- */
+  .flow{display:flex;align-items:stretch}
+  .card{
+    flex:1;min-width:0;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+    min-height:116px;
+    box-shadow:0 1px 0 rgba(27,36,48,.03);
+  }
+  .kicker{font-size:10px;letter-spacing:.14em;font-weight:900;margin-bottom:3px}
+  .run .kicker{color:var(--blue)}
+  .know .kicker{color:var(--amber)}
+  .update .kicker{color:var(--green)}
+  .trade .kicker{color:#6d28d9}
+  .title{font-size:16px;font-weight:800;line-height:1.3;margin-bottom:5px}
+  .text{font-size:11.5px;line-height:1.55;color:var(--muted)}
+  .text code{font-family:Consolas,"Courier New",monospace;font-size:10.5px;color:var(--ink)}
+  .arrow{
+    flex:0 0 26px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;color:#a89c88;font-weight:700;
+  }
+  .db{
+    background:linear-gradient(180deg,var(--amber-soft),#fffdf8 70%);
+    border-top:3px solid var(--amber);
+  }
+
+  /* ---------- notes / guard ---------- */
+  .note{
+    margin-top:8px;font-size:11px;color:var(--muted);
+    border-left:3px solid var(--line);padding:2px 0 2px 10px;
+  }
+  .split{display:flex;gap:10px;margin-top:8px}
+  .split div{
+    flex:1;background:var(--card);border:1px solid var(--line);border-radius:8px;
+    padding:6px 10px;font-size:10.5px;color:var(--muted);
+  }
+  .split .llm{border-left:3px solid var(--blue)}
+  .split .code{border-left:3px solid #6b7280}
+  .split b{color:var(--ink)}
+  .guard{
+    margin-top:8px;background:var(--red-soft);color:var(--red);
+    border:1px solid #f3c9c9;border-radius:8px;
+    padding:7px 12px;font-size:12px;font-weight:700;
+  }
+
+  /* ---------- timeline ---------- */
+  .timeline{
+    margin-top:9px;background:var(--card);border:1px solid var(--line);
+    border-radius:10px;padding:9px 13px 10px;
+  }
+  .tl-label{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px}
+  .tl-bars{display:flex;align-items:center}
+  .tl-seg{flex:1;padding:5px 10px;border-radius:6px;font-size:10.5px;font-weight:700}
+  .tl-seg.old{background:var(--amber-soft);border:1px dashed var(--amber);color:var(--amber)}
+  .tl-seg.new{background:var(--green-soft);border:1px solid var(--green);color:var(--green)}
+  .tl-cut{flex:0 0 96px;text-align:center;font-size:10px;color:var(--muted);font-weight:700}
+  .tl-note{margin-top:6px;font-size:10.5px;color:var(--muted)}
+  .tl-note b{color:var(--ink)}
+
+  /* ---------- update ---------- */
+  .update-flow .card{min-height:108px}
+  .trade-flow .card{min-height:92px}
+  .notes{display:flex;gap:10px;margin-top:8px}
+  .notes div{
+    flex:1;background:var(--card);border:1px solid var(--line);
+    border-radius:8px;padding:7px 10px;font-size:10.5px;color:var(--muted);
+  }
+  .notes b{color:var(--green)}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:auto;padding-top:12px;border-top:1px solid var(--line);
+    display:flex;gap:10px;
+  }
+  footer div{
+    flex:1;text-align:center;background:var(--card);border:1px solid var(--line);
+    border-radius:8px;padding:9px 10px;font-size:12.5px;font-weight:800;
+  }
+  footer span{color:var(--muted);font-weight:700;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="eyebrow">安居签 · AGENT PRINCIPLE / v0.1</div>
+    <h1>一个会查法条、也会承认自己<em>不知道</em>的租房合同 Agent</h1>
+    <p class="sub">模型负责推理，知识负责事实；代码负责取证与校验，引用负责可信。</p>
+  </header>
+
+  <!-- 01 运行时 -->
+  <section class="band run">
+    <div class="band-label">
+      <span class="num">01</span>
+      <span class="name">运行时</span>
+      <small>一次咨询</small>
+    </div>
+    <div class="band-body">
+      <div class="flow">
+        <div class="card">
+          <div class="kicker">听懂</div>
+          <div class="title">用户目标</div>
+          <div class="text">合同 + 城市、租期、押金、整租/合租、是否二房东</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">计划</div>
+          <div class="title">审哪几类</div>
+          <div class="text">14 类风险里按你的情况选重点；发现缺失条款，只追问 1–3 个关键问题</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">取证</div>
+          <div class="title">切分 · 检索 · 核验</div>
+          <div class="text">条款切分、法规检索（按签订日过滤）、二房东/中介工商核验</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">判断</div>
+          <div class="title">风险 + 建议</div>
+          <div class="text">高/中/低；建议签、改、还是不签；房东拒绝后怎么谈</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">交付</div>
+          <div class="title">可执行产物</div>
+          <div class="text">报告、补充条款、谈判话术、证据包、关键日期提醒</div>
+        </div>
+      </div>
+      <div class="split">
+        <div class="llm"><b>LLM 决策：</b>审哪几类 · 要不要追问 · 风险等级 · 签/改/不签 · 谈判策略</div>
+        <div class="code"><b>代码执行：</b>条款切分 · 金额/期限提取 · 法条检索 · 日期计算 · 模板渲染</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 知识层 -->
+  <section class="band know">
+    <div class="band-label">
+      <span class="num">02</span>
+      <span class="name">知识层</span>
+      <small>法律会变</small>
+    </div>
+    <div class="band-body">
+      <div class="flow">
+        <div class="card">
+          <div class="kicker">你的合同</div>
+          <div class="title">签订日 2026-12-10</div>
+          <div class="text">这个日期决定：适用哪一版法律。签约日不是咨询日。</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">检索前</div>
+          <div class="title">时间过滤器</div>
+          <div class="text"><code>effective_from ≤ 签订日 &lt; effective_to</code><br>不把新法套到旧合同上</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card db">
+          <div class="kicker">事实来源</div>
+          <div class="title">版本化法规库</div>
+          <div class="text">民法典 · 地方条例 · 示范文本<br>每条带：版本 / 生效日 / 失效日 / 来源 / 快照</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">报告里</div>
+          <div class="title">引用卡片</div>
+          <div class="text">法规名 + 条款 + 版本 + 生效日 + 链接；每个结论都能点回原文</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-label">同一条法，可能有两版并存：</div>
+        <div class="tl-bars">
+          <div class="tl-seg old">v1 · 2020-05-28 起施行</div>
+          <div class="tl-cut">2026-12-31 失效</div>
+          <div class="tl-seg new">v2 · 2027-01-01 起施行</div>
+        </div>
+        <div class="tl-note">合同签在 <b>2026-12-10</b> → 只引用 v1；旧版不能删，只能标失效日。</div>
+      </div>
+
+      <div class="guard">找不到现行法 / 法规已失效 → 明确说「待核实」+ 给官方入口，不下结论、不硬编一条法条。</div>
+    </div>
+  </section>
+
+  <!-- 03 更新时 -->
+  <section class="band update">
+    <div class="band-label">
+      <span class="num">03</span>
+      <span class="name">更新时</span>
+      <small>一条法规修改</small>
+    </div>
+    <div class="band-body">
+      <div class="flow update-flow">
+        <div class="card">
+          <div class="kicker">源</div>
+          <div class="title">官方源</div>
+          <div class="text">人大 / 国务院 / 地方政府 / 住建部，白名单，不用自媒体</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">发现</div>
+          <div class="title">变更检测</div>
+          <div class="text">定时抓取 + diff：新增、修订、废止，三类分开</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">把关</div>
+          <div class="title">人工复核</div>
+          <div class="text">律师/法务签字，确认适用范围与生效日</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">发布</div>
+          <div class="title">新版本</div>
+          <div class="text">旧版写失效日，不删除；保留快照与来源</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">验证</div>
+          <div class="title">回归评估</div>
+          <div class="text">跑「法条变更」用例；不通过就退回复核</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <div class="kicker">上线</div>
+          <div class="title">变更日志</div>
+          <div class="text">用户能看到：哪条法规、哪天、改了什么</div>
+        </div>
+      </div>
+      <div class="notes">
+        <div><b>不通过</b> → 退回人工复核，不允许直接上线</div>
+        <div><b>旧版本不删除</b>：旧合同仍按签订日的法律版本追溯</div>
+        <div><b>每周巡检</b>；重大立法期间每天巡检</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 取舍 -->
+  <section class="band trade">
+    <div class="band-label">
+      <span class="num">04</span>
+      <span class="name">取舍</span>
+      <small>为什么不微调</small>
+    </div>
+    <div class="band-body">
+      <div class="flow trade-flow">
+        <div class="card">
+          <div class="kicker">可追溯</div>
+          <div class="title">每条结论可点回原文</div>
+          <div class="text">引用带法规名、条款、版本、生效日、链接</div>
+        </div>
+        <div class="card">
+          <div class="kicker">可回滚</div>
+          <div class="title">发错版本能撤回</div>
+          <div class="text">旧版本保留快照；重建索引即可回退</div>
+        </div>
+        <div class="card">
+          <div class="kicker">可审计</div>
+          <div class="title">律师能签字确认</div>
+          <div class="text">复核记录、变更日志、快照校验</div>
+        </div>
+        <div class="card">
+          <div class="kicker">更新快</div>
+          <div class="title">改语料，不改模型</div>
+          <div class="text">法条变了 → 更新语料 + 重建索引 + 跑回归</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><span>01</span>模型负责推理</div>
+    <div><span>02</span>知识负责事实</div>
+    <div><span>03</span>代码负责取证与校验</div>
+    <div><span>04</span>引用负责可信</div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "case_id": "deposit_detection_2024",
+  "title": "徐某昊、吴某林房屋租赁合同纠纷案",
+  "docket_no": "（2024）苏0505民初5759号",
+  "court": "江苏省苏州市虎丘区人民法院",
+  "source_url": "https://zh.wikisource.org/zh-hans/%E5%BE%90%E6%9F%90%E6%98%8A%E3%80%81%E5%90%B4%E6%9F%90%E6%9E%97%E6%88%BF%E5%B1%8B%E7%A7%9F%E8%B5%81%E5%90%88%E5%90%8C%E7%BA%A0%E7%BA%B7%E6%B0%91%E4%BA%8B%E4%B8%80%E5%AE%A1%E6%B0%91%E4%BA%8B%E5%88%A4%E5%86%B3%E4%B9%A6",
+  "source_type": "judgment_full_text",
+  "issue": "habitability",
+  "holding": "refund_rent_deposit_and_test_fee",
+  "facts": "承租人主张房屋空气质量/检测问题，要求退还租金、押金、水电费并承担检测费。",
+  "judgment": "判令退还租金 900 元、押金 900 元、水电费 130 元，并承担检测费 230 元，合计 2160 元。",
+  "citations": ["民法典第731条", "民法典第733条"],
+  "notes": "判决书全文来自维基文库；未与裁判文书网原件核对。",
+  "needs_review": true
+}

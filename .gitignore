@@ -1,0 +1,36 @@
+# 环境与密钥
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+.venv-ocr/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# 前端
+web/node_modules/
+web/dist/
+web/*.local
+web/screenshot-*.png
+
+# QMuse 本地绑定/日志
+web/.qmuse/
+.qmuse/
+
+# 真实合同与 PII：绝不能公开
+data/samples/private/
+uploads/
+data/cache/
+fastembed_cache/
+
+# 生成物（用脚本重建）
+data/laws/embeddings/*.npy
+*.log
+
+# 系统
+.DS_Store
+Thumbs.db

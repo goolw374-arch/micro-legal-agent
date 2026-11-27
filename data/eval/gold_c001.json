@@ -1,0 +1,58 @@
+{
+  "contract_id": "c001",
+  "annotators": ["AI draft", "user confirmed"],
+  "confirmed_at": "2026-11-26",
+  "fields_verified": true,
+  "findings": [
+    {
+      "category_id": "handover",
+      "severity": "high",
+      "title": "缺少交接清单/房屋现状记录"
+    },
+    {
+      "category_id": "deposit",
+      "severity": "medium",
+      "title": "押金退还缺少明确时限"
+    },
+    {
+      "category_id": "repair",
+      "severity": "medium",
+      "title": "维修责任只覆盖人为损坏，自然老化未约定"
+    },
+    {
+      "category_id": "sublet",
+      "severity": "medium",
+      "title": "缺少转租/合租约定"
+    },
+    {
+      "category_id": "penalty",
+      "severity": "medium",
+      "title": "提前终止没有约定违约金/赔偿"
+    },
+    {
+      "category_id": "term",
+      "severity": "low",
+      "title": "续租通知期与 3 个月租期不匹配"
+    },
+    {
+      "category_id": "safety",
+      "severity": "low",
+      "title": "未约定消防/空气质量"
+    },
+    {
+      "category_id": "safety",
+      "severity": "low",
+      "title": "未约定租赁备案"
+    },
+    {
+      "category_id": "parties",
+      "severity": "low",
+      "title": "未附产权证/授权文件，签约前需核验"
+    },
+    {
+      "category_id": "repair",
+      "severity": "low",
+      "title": "未约定维修响应时限"
+    }
+  ]
+}

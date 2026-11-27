@@ -1,0 +1,177 @@
+[
+  {
+    "id": "deposit_timeline",
+    "query": "押金退还时间没有约定，合同只写验收无误后退还",
+    "expected": [
+      "civil_code:733",
+      "housing_rental_regulation_2025:10"
+    ],
+    "category": "deposit"
+  },
+  {
+    "id": "deposit_deduction",
+    "query": "押金扣减情形和金额没有约定，房东可以随便扣押金",
+    "expected": [
+      "housing_rental_regulation_2025:10",
+      "civil_code:733"
+    ],
+    "category": "deposit"
+  },
+  {
+    "id": "repair_natural",
+    "query": "房屋自然老化、正常损耗的维修责任由谁承担没有约定",
+    "expected": [
+      "civil_code:712",
+      "civil_code:713"
+    ],
+    "category": "repair"
+  },
+  {
+    "id": "repair_delay",
+    "query": "承租人报修后出租人拖延维修，多久内必须修好",
+    "expected": [
+      "civil_code:712",
+      "civil_code:713"
+    ],
+    "category": "repair"
+  },
+  {
+    "id": "sublet_consent",
+    "query": "二房东转租没有取得房东书面同意，转租合同是否有效",
+    "expected": [
+      "civil_code:716",
+      "civil_code:718"
+    ],
+    "category": "sublet"
+  },
+  {
+    "id": "handover_list",
+    "query": "没有交接清单和水电底数，退租时押金容易被扣",
+    "expected": [
+      "civil_code:708",
+      "civil_code:733"
+    ],
+    "category": "handover"
+  },
+  {
+    "id": "penalty_early",
+    "query": "提前退租要赔一个月租金，违约金应该怎么约定",
+    "expected": [
+      "civil_code:585",
+      "civil_code:562"
+    ],
+    "category": "penalty"
+  },
+  {
+    "id": "penalty_high",
+    "query": "违约金约定为三个月租金，是否过高",
+    "expected": [
+      "civil_code:585"
+    ],
+    "category": "penalty"
+  },
+  {
+    "id": "format_liability",
+    "query": "格式条款写房屋内一切人身伤亡由承租人承担，出租人全部免责",
+    "expected": [
+      "civil_code:497",
+      "civil_code:506"
+    ],
+    "category": "format"
+  },
+  {
+    "id": "rent_date",
+    "query": "租金支付日期和支付方式没有写清楚",
+    "expected": [
+      "civil_code:721",
+      "civil_code:722"
+    ],
+    "category": "rent"
+  },
+  {
+    "id": "rent_late",
+    "query": "承租人逾期不付租金，出租人可以直接解除合同吗",
+    "expected": [
+      "civil_code:722",
+      "civil_code:562"
+    ],
+    "category": "rent"
+  },
+  {
+    "id": "formaldehyde",
+    "query": "房屋甲醛超标危及健康，承租人能不能解除合同",
+    "expected": [
+      "civil_code:731",
+      "housing_rental_regulation_2025:7"
+    ],
+    "category": "safety"
+  },
+  {
+    "id": "landlord_ownership",
+    "query": "出租人不是产权人，也没有授权委托书",
+    "expected": [
+      "civil_code:703",
+      "civil_code:716"
+    ],
+    "category": "parties"
+  },
+  {
+    "id": "registration",
+    "query": "住房租赁合同需要办理备案吗",
+    "expected": [
+      "housing_rental_regulation_2025:8"
+    ],
+    "category": "safety"
+  },
+  {
+    "id": "priority",
+    "query": "租期届满后承租人有没有优先承租权",
+    "expected": [
+      "civil_code:734"
+    ],
+    "category": "term"
+  },
+  {
+    "id": "use_group",
+    "query": "合同没有写租赁用途和居住人数，能不能群租",
+    "expected": [
+      "civil_code:709",
+      "civil_code:711"
+    ],
+    "category": "use"
+  },
+  {
+    "id": "inspection",
+    "query": "房东在租期内频繁带人来看房，影响正常居住",
+    "expected": [
+      "civil_code:708",
+      "civil_code:709"
+    ],
+    "category": "use"
+  },
+  {
+    "id": "term_20",
+    "query": "租赁期限约定三十年，超过二十年的部分有效吗",
+    "expected": [
+      "civil_code:705"
+    ],
+    "category": "term"
+  },
+  {
+    "id": "sealed",
+    "query": "房屋在出租前已被法院查封，租赁合同还能继续履行吗",
+    "expected": [
+      "lease_interpretation_2020:14"
+    ],
+    "category": "parties"
+  },
+  {
+    "id": "structure",
+    "query": "承租人擅自改动承重结构，出租人能否解除合同",
+    "expected": [
+      "lease_interpretation_2020:6",
+      "civil_code:711"
+    ],
+    "category": "use"
+  }
+]

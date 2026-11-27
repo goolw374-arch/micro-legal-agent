@@ -1,0 +1,15 @@
+{
+  "case_id": "guiding_170",
+  "title": "饶国礼诉某物资供应站等房屋租赁合同纠纷案",
+  "docket_no": "（2019）最高法民再97号",
+  "court": "最高人民法院",
+  "source_url": "http://elcqfy.nmgfy.gov.cn/article/detail/2024/04/id/7880891.shtml",
+  "source_type": "guiding_case",
+  "issue": "contract_validity",
+  "holding": "invalid_public_interest",
+  "facts": "出租人将经鉴定存在严重结构隐患、应尽快拆除的危房出租用于经营酒店，危及不特定公众人身及财产安全。",
+  "judgment": "租赁合同无效；按双方过错大小确定各自责任。",
+  "citations": ["民法典第153条"],
+  "notes": "最高人民法院第30批指导性案例（指导案例170号）；原文适用民法总则第153条、合同法第52条，民法典施行后可对应第153条。",
+  "needs_review": true
+}

@@ -1,0 +1,38 @@
+{
+  "contract_id": "c004",
+  "annotators": ["AI draft", "user confirmed 4 decisions"],
+  "confirmed_at": "2026-11-26",
+  "fields_verified": true,
+  "findings": [
+    {
+      "category_id": "handover",
+      "severity": "high",
+      "title": "缺少交接清单/房屋现状记录"
+    },
+    {
+      "category_id": "deposit",
+      "severity": "medium",
+      "title": "押金返还未约定具体期限"
+    },
+    {
+      "category_id": "repair",
+      "severity": "medium",
+      "title": "维修责任未区分自然损耗与使用不当"
+    },
+    {
+      "category_id": "dispute",
+      "severity": "medium",
+      "title": "缺少争议解决约定"
+    },
+    {
+      "category_id": "safety",
+      "severity": "medium",
+      "title": "未约定消防/备案"
+    },
+    {
+      "category_id": "term",
+      "severity": "low",
+      "title": "优先承租权有约定，但未约定续租通知方式"
+    }
+  ]
+}

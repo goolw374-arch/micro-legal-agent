@@ -1,0 +1,68 @@
+{
+  "contract_id": "c008",
+  "annotators": ["AI draft", "user confirmed 3 decisions"],
+  "confirmed_at": "2026-11-27",
+  "fields_verified": false,
+  "findings": [
+    {
+      "category_id": "safety",
+      "severity": "high",
+      "title": "格式条款免除出租人全部人身/财产责任"
+    },
+    {
+      "category_id": "dispute",
+      "severity": "medium",
+      "title": "缺少争议解决约定"
+    },
+    {
+      "category_id": "deposit",
+      "severity": "medium",
+      "title": "押金退还未约定时限"
+    },
+    {
+      "category_id": "repair",
+      "severity": "medium",
+      "title": "维修责任笼统，自然老化维修无时限（含钥匙换锁）"
+    },
+    {
+      "category_id": "utilities",
+      "severity": "medium",
+      "title": "水电燃气单价空白（含全部由乙方承担无凭证）"
+    },
+    {
+      "category_id": "penalty",
+      "severity": "medium",
+      "title": "中途退房一律赔 1 个月租金"
+    },
+    {
+      "category_id": "term",
+      "severity": "medium",
+      "title": "提前退租只“征求意见”，未约定条件与责任"
+    },
+    {
+      "category_id": "handover",
+      "severity": "medium",
+      "title": "清洁费金额空白，退房扣费无依据"
+    },
+    {
+      "category_id": "use",
+      "severity": "medium",
+      "title": "未载明门牌、面积、权属（含装修第三方责任）"
+    },
+    {
+      "category_id": "safety",
+      "severity": "low",
+      "title": "未约定消防/备案"
+    },
+    {
+      "category_id": "sublet",
+      "severity": "low",
+      "title": "转租同意无期限/默示规则"
+    },
+    {
+      "category_id": "rent",
+      "severity": "low",
+      "title": "半年期支付/到期前 15 天表述需明确"
+    }
+  ]
+}

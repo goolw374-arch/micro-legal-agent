@@ -1,0 +1,29 @@
+[
+  {
+    "topic": "repair",
+    "speaker": "房东",
+    "stance": "landlord_repairs",
+    "content": "家电坏了找我，我负责修",
+    "timestamp": "2026-12-08",
+    "strength": "medium",
+    "gaps": ["对方微信未实名", "只有截图"]
+  },
+  {
+    "topic": "deposit",
+    "speaker": "房东",
+    "stance": "return_on_checkout",
+    "content": "退租当天就把押金退你",
+    "timestamp": "2026-12-08",
+    "strength": "medium",
+    "gaps": ["只有截图"]
+  },
+  {
+    "topic": "rent",
+    "speaker": "房东",
+    "stance": "fixed",
+    "content": "两年内不涨租",
+    "timestamp": "2026-12-08",
+    "strength": "weak",
+    "gaps": ["对方微信未实名", "只有截图"]
+  }
+]

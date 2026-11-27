@@ -1,0 +1,3 @@
+contract_id,source_type,city,clause_index,category_id,severity,quote,note,annotator
+sample_contract,标准中介,示例城市,4,deposit,high,具体金额以甲方认定为准,示例行：不是评测数据,A
+sample_contract,标准中介,示例城市,6,repair,high,维修由乙方负责并承担费用,示例行：不是评测数据,A

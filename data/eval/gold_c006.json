@@ -1,0 +1,93 @@
+{
+  "contract_id": "c006",
+  "annotators": ["AI draft", "user confirmed 3 decisions"],
+  "confirmed_at": "2026-11-26",
+  "fields_verified": true,
+  "findings": [
+    {
+      "category_id": "term",
+      "severity": "high",
+      "title": "租金标准、租期与租金总额相互矛盾"
+    },
+    {
+      "category_id": "rent",
+      "severity": "high",
+      "title": "租金支付方式与支付日约定不明"
+    },
+    {
+      "category_id": "repair",
+      "severity": "high",
+      "title": "室内设施维修费约定由乙方承担，与出租人维修义务相冲突"
+    },
+    {
+      "category_id": "penalty",
+      "severity": "high",
+      "title": "第八条第三款情形未在本条列明，违约金触发条件指向不明"
+    },
+    {
+      "category_id": "repair",
+      "severity": "medium",
+      "title": "维修期限留空，甲方维修义务无明确时限"
+    },
+    {
+      "category_id": "handover",
+      "severity": "medium",
+      "title": "交付条件中“及　后视为交付完成”内容缺失"
+    },
+    {
+      "category_id": "deposit",
+      "severity": "medium",
+      "title": "押金金额大小写不一致且小写金额空白"
+    },
+    {
+      "category_id": "parties",
+      "severity": "medium",
+      "title": "房屋是否设定抵押未勾选"
+    },
+    {
+      "category_id": "term",
+      "severity": "medium",
+      "title": "续租要求提前3日且书面/口头未选定"
+    },
+    {
+      "category_id": "format",
+      "severity": "medium",
+      "title": "合同份数条款空白，持有份数约定不明"
+    },
+    {
+      "category_id": "utilities",
+      "severity": "medium",
+      "title": "费用承担条款文字残缺，甲方承担范围无法识别"
+    },
+    {
+      "category_id": "handover",
+      "severity": "medium",
+      "title": "交割清单设备单价与损赔额混同，退房赔偿标准不清"
+    },
+    {
+      "category_id": "dispute",
+      "severity": "medium",
+      "title": "争议解决条款同时约定诉讼与仲裁，管辖约定不明确"
+    },
+    {
+      "category_id": "term",
+      "severity": "low",
+      "title": "乙方解除权未覆盖租赁物被查封、权属争议等法定情形"
+    },
+    {
+      "category_id": "safety",
+      "severity": "low",
+      "title": "未明确房屋危及安全健康时承租人可随时解除"
+    },
+    {
+      "category_id": "use",
+      "severity": "low",
+      "title": "租赁用途与居住人数上限约定过窄，缺少超员与用途变更的处理规则"
+    },
+    {
+      "category_id": "sublet",
+      "severity": "low",
+      "title": "未约定出租人知道转租后六个月未异议的后果"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Anjuqian FastAPI
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/anjuqian
+EnvironmentFile=/opt/anjuqian/.env
+ExecStart=/opt/anjuqian/.venv/bin/uvicorn app.api.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

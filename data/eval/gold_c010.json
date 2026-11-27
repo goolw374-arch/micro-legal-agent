@@ -1,0 +1,83 @@
+{
+  "contract_id": "c010",
+  "annotators": ["AI draft", "user confirmed 3 decisions"],
+  "confirmed_at": "2026-11-27",
+  "fields_verified": true,
+  "findings": [
+    {
+      "category_id": "sublet",
+      "severity": "high",
+      "title": "二房东转租未取得房东书面同意"
+    },
+    {
+      "category_id": "handover",
+      "severity": "high",
+      "title": "没有交接清单"
+    },
+    {
+      "category_id": "repair",
+      "severity": "high",
+      "title": "没有明确维修责任（含添置设施/安全维护）"
+    },
+    {
+      "category_id": "parties",
+      "severity": "medium",
+      "title": "甲方仅为联系人，不是出租人"
+    },
+    {
+      "category_id": "deposit",
+      "severity": "medium",
+      "title": "押金金额未约定、退还无时限"
+    },
+    {
+      "category_id": "term",
+      "severity": "medium",
+      "title": "主合同终止时甲方免责，乙/丙无救济"
+    },
+    {
+      "category_id": "term",
+      "severity": "medium",
+      "title": "退租提前一个月，但无违约责任"
+    },
+    {
+      "category_id": "rent",
+      "severity": "medium",
+      "title": "住不满一月按整月收"
+    },
+    {
+      "category_id": "utilities",
+      "severity": "medium",
+      "title": "水电气宽带三方平摊，未考虑实际使用"
+    },
+    {
+      "category_id": "rent",
+      "severity": "medium",
+      "title": "各合租人租金分担/公共费用约定不清"
+    },
+    {
+      "category_id": "dispute",
+      "severity": "medium",
+      "title": "缺少争议解决约定"
+    },
+    {
+      "category_id": "safety",
+      "severity": "low",
+      "title": "未约定消防/备案"
+    },
+    {
+      "category_id": "rent",
+      "severity": "low",
+      "title": "支付周期与逾期责任未约定"
+    },
+    {
+      "category_id": "term",
+      "severity": "low",
+      "title": "优先续租权约定不完整"
+    },
+    {
+      "category_id": "use",
+      "severity": "low",
+      "title": "第六条仅作原则性相处约定"
+    }
+  ]
+}

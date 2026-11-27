@@ -1,0 +1,15 @@
+{
+  "case_id": "formaldehyde_2023",
+  "title": "王某诉郭某房屋租赁合同纠纷案",
+  "docket_no": "（2023）沪0113民初34603号",
+  "court": "上海市宝山区人民法院",
+  "source_url": "https://www.sina.cn/news/detail/5277037330956786.html",
+  "source_type": "secondary_case_summary",
+  "issue": "habitability",
+  "holding": "tenant_can_terminate_and_refund",
+  "facts": "承租人入住后检测发现房屋甲醛超标，要求退还租金、押金并支付检测费。",
+  "judgment": "支持解除合同，退还租金 3400 元、押金 3400 元；检测费按案情处理。",
+  "citations": ["民法典第731条"],
+  "notes": "人民法院案例库收录案例；来源为二手案例摘要，未逐字对照判决书。",
+  "needs_review": true
+}

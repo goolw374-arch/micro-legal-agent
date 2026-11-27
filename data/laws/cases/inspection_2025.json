@@ -1,0 +1,15 @@
+{
+  "case_id": "inspection_2025",
+  "title": "彭某莉诉李某华、陈某峰房屋租赁合同纠纷案",
+  "docket_no": "（2025）闽0303民初375号",
+  "court": "福建省莆田市涵江区人民法院",
+  "source_url": "https://www.sina.cn/news/detail/5277037330956786.html",
+  "source_type": "secondary_case_summary",
+  "issue": "quiet_enjoyment",
+  "holding": "tenant_can_terminate",
+  "facts": "租赁期间出租人擅自允许他人频繁入户看房，影响承租人正常居住使用。",
+  "judgment": "承租人有权解除合同；出租人退还房租押金 2000 元。",
+  "citations": ["民法典第708条", "民法典第709条"],
+  "notes": "人民法院案例库收录案例；来源为二手案例摘要，未逐字对照判决书。",
+  "needs_review": true
+}
